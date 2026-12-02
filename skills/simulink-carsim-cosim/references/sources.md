@@ -8,6 +8,8 @@ Checked 2026-10-29. Follow the installed target release documentation; current w
 | [OpenAI Skill discovery](https://learn.chatgpt.com/docs/build-skills) | Local discovery and optional agents/openai.yaml |
 | [MathWorks Programmatic Model Editing R2024b](https://www.mathworks.com/help/releases/R2024b/simulink/programmatic-modeling.html) | Release-specific loading, creating, connecting and saving |
 | [MathWorks Current Model Editing](https://www.mathworks.com/help/simulink/programmatic-modeling.html) | Compare newer APIs with the installed release |
+| [MathWorks From Workspace](https://www.mathworks.com/help/simulink/slref/fromworkspace.html) | Time-stamped input, interpolation and the final-value setting used by the longitudinal example |
+| [MathWorks SimulationInput](https://www.mathworks.com/help/simulink/slref/simulink.simulationinput.html) | Apply per-run parameters and initial states when comparing vehicle cases |
 | [CarSim external integration](https://www.carsim.com/products/supporting/simulink/) | Native S-Functions and configurable import/export variables |
 | [VehicleSim Simulink memo](https://www.carsim.com/downloads/pdf/Simulink_ABS_Example.pdf) | Linking example; February 2018 document, not a latest-release guarantee |
 

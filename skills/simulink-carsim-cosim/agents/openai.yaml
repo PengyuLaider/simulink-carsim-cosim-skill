@@ -1,4 +1,6 @@
 interface:
-  display_name: "Simulink CarSim Co Simulation"
-  short_description: "Build and verify Simulink CarSim co simulation"
-  default_prompt: "Use $simulink-carsim-cosim to build an inspectable Simulink model, connect the installed CarSim solver, and verify the real closed loop."
+  display_name: "Simulink × CarSim · 轴迹 AxleTrace"
+  short_description: "搭建可编辑的 Simulink 车辆模型，复算工况并验证原生 CarSim 闭环"
+  icon_large: "./assets/axletrace.svg"
+  brand_color: "#17483D"
+  default_prompt: "使用 $simulink-carsim-cosim，从我的工况和运行入口搭建可编辑的车辆模型，按任务选择纯 Simulink 或原生 CarSim，并用实际车辆信号验收。"

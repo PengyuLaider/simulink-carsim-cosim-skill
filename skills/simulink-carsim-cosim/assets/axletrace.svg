@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title">
+  <title id="title">轴迹 AxleTrace</title>
+  <rect width="80" height="80" rx="13" fill="#102f2a"/>
+  <g fill="none" stroke-linecap="square" stroke-linejoin="bevel">
+    <path d="M14 58 34 19h11L25 58m13 0 15-31 13 31" stroke="#f5f2e6" stroke-width="4.5"/>
+    <path d="M32 46h22" stroke="#ff9a5b" stroke-width="5"/>
+  </g>
+</svg>
