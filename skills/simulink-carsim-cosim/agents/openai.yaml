@@ -1,6 +1,6 @@
 interface:
   display_name: "Simulink × CarSim · 轴迹 AxleTrace"
-  short_description: "搭建可编辑的 Simulink 车辆模型，复算工况并验证原生 CarSim 闭环"
+  short_description: "从参考模型学习元件选型、信号连接与化简方法，并按需用于车辆建模和 CarSim 联仿"
   icon_large: "./assets/axletrace.svg"
   brand_color: "#17483D"
-  default_prompt: "使用 $simulink-carsim-cosim，从我的工况和运行入口搭建可编辑的车辆模型，按任务选择纯 Simulink 或原生 CarSim，并用实际车辆信号验收。"
+  default_prompt: "使用 $simulink-carsim-cosim，读我给的参考材料，提炼其中的元件选择、信号连接和验收方法，说明换到另一个车辆模型时该怎样判断。"

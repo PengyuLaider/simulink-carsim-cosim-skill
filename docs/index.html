@@ -1,21 +1,74 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="从可编辑的 Simulink 纵向整车模型，到原生 CarSim 接口、真实反馈和工程交付。轴迹 AxleTrace 开源车辆建模手册。">
-<meta name="theme-color" content="#102f2a"><title>Simulink × CarSim 车辆建模手册 · 轴迹 AxleTrace</title><link rel="stylesheet" href="assets/handbook.css"><script src="assets/handbook.js" defer></script></head>
-<body id="top"><a class="skip" href="#main">跳到正文</a>
-<header><nav class="wrap mast" aria-label="主导航"><a class="brand" href="#top" aria-label="轴迹 AxleTrace 首页"><svg viewBox="0 0 38 36" width="34" height="32" aria-hidden="true"><path d="M2 29 15 4h6L8 29m8 0 9-19 9 19" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="bevel"/><path d="M15 22h13" stroke="#ad4c23" stroke-width="3"/></svg><span>AxleTrace</span><span class="brand-zh">轴迹</span></a><div class="nav-links"><a href="#routes">建模路线</a><a href="#demo">纵向示例</a><a href="#workflow">工程手册</a><a class="repo" href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill">GitHub ↗</a></div></nav></header>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从参考模型学习元件选择、信号连接、模型化简与等价验证。轴迹 AxleTrace 的 MATLAB / Simulink 车辆建模方法手册。">
+  <meta name="theme-color" content="#102f2a">
+  <title>Simulink × CarSim 车辆建模手册 · 轴迹 AxleTrace</title>
+  <link rel="stylesheet" href="assets/handbook.css">
+  <script src="assets/handbook.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header><nav class="wrap mast" aria-label="主导航">
+  <a class="brand" href="#top" aria-label="轴迹 AxleTrace 首页"><svg viewBox="0 0 38 36" width="34" height="32" aria-hidden="true"><path d="M2 29 15 4h6L8 29m8 0 9-19 9 19" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="bevel"/><path d="M15 22h13" stroke="#ad4c23" stroke-width="3"/></svg><span>AxleTrace</span><span class="brand-zh">轴迹</span></a>
+  <div class="nav-links"><a href="#read-model">读参考图</a><a href="#workflow">建模方法</a><a href="#usage">调用 skill</a><a class="repo" href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill">GitHub ↗</a></div>
+</nav></header>
 <main id="main">
-<section class="wrap hero" aria-labelledby="hero-title"><div class="hero-copy"><h1 id="hero-title"><span lang="en">Simulink <i>×</i> CarSim</span><br>车辆建模手册</h1><p class="lead">从轮端力搭出一辆能跟速的车，再把同一条控制链接到原生 CarSim。每一步都留下可编辑的模型和能复算的信号。</p><div class="hero-actions"><a class="primary" href="#demo">运行第一个模型 <span aria-hidden="true">↘</span></a><a class="textlink" href="#routes">选择建模路线</a></div></div>
-<figure class="drawing"><img src="assets/vehicle-profile.svg" width="620" height="332" alt="车辆侧视示意，车头向右为纵向正方向，L 为前后轴距。"><figcaption><span>车辆纵向坐标</span><span lang="en">+x / wheelbase L</span></figcaption></figure></section>
-<section id="routes" class="wrap rule route-section" aria-labelledby="routes-title"><h2 id="routes-title">先选车辆状态从哪里来</h2><div class="routes"><article><h3>纯 Simulink 整车模型</h3><p>给定车速可以反算轮端需求。要研究跟速，就由轮端力积分出实际车速，并送回驾驶员。</p><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/vehicle-model-framework.md" data-local="../skills/simulink-carsim-cosim/references/vehicle-model-framework.md">读车辆建模框架 →</a></article><article><h3>原生 CarSim 联合仿真</h3><p>由 CarSim 求解车身状态。先对齐端口、单位与坐标，用短开环确认方向，再接入控制器。</p><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/modeling-and-interface.md" data-local="../skills/simulink-carsim-cosim/references/modeling-and-interface.md">读原生接口手册 →</a></article></div></section>
-<section id="demo" class="demo"><div class="wrap"><div class="section-heading"><h2>跑一次纵向跟速</h2><p>平路 · 1500 kg · MATLAB / Simulink R2024b</p></div>
-<div class="demo-grid"><div><p class="demo-text">在仓库根目录执行下面两行。生成器会保存并重新载入 SLX，实际运行 30 秒。打开生成的模型，即可修改驾驶员、阻力和车身方程。</p>
-<pre id="run-code" tabindex="0"><code>addpath(fullfile(pwd,'skills','simulink-carsim-cosim','scripts'))
-r = vehicle_longitudinal_demo(tempname);</code></pre><div class="under-code"><button class="copy" type="button" data-copy="run-code" hidden>复制命令</button><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/longitudinal-demo.md" data-local="../skills/simulink-carsim-cosim/references/longitudinal-demo.md">参数、方程和运行说明 ↗</a></div>
-<p class="small"><code>r.ModelFile</code> 给出模型位置，<code>r.Log</code> 包含时间、目标与实际车速、驱动力、总路阻、滚阻和气阻。</p></div>
-<figure class="trace"><div class="legend"><span class="actual">实际速度</span><span class="reference">目标速度</span></div><img src="assets/longitudinal-response.svg" width="672" height="244" alt="3 秒时目标升至 12 m/s，18 秒开始制动。实际速度峰值 11.739 m/s，30 秒时接近零。"><figcaption><span>601 个采样点，步长 0.05 s</span><a href="assets/longitudinal-run.csv" download>下载本次 CSV ↓</a></figcaption></figure></div></div></section>
-<section id="workflow" class="wrap handbook" aria-labelledby="workflow-title"><div class="section-heading"><h2 id="workflow-title">工程手册</h2><p>按当前任务查看操作与验收依据。</p></div>
-<div class="stages"><div class="stage-nav" aria-label="工程手册章节"><a id="tab-0" href="#stage-0" data-tab="0">契约与工况<span aria-hidden="true">→</span></a><a id="tab-1" href="#stage-1" data-tab="1">可编辑模型<span aria-hidden="true">→</span></a><a id="tab-2" href="#stage-2" data-tab="2">原生 CarSim<span aria-hidden="true">→</span></a><a id="tab-3" href="#stage-3" data-tab="3">故障复现<span aria-hidden="true">→</span></a><a id="tab-4" href="#stage-4" data-tab="4">物理与回归<span aria-hidden="true">→</span></a><a id="tab-5" href="#stage-5" data-tab="5">迁移交付<span aria-hidden="true">→</span></a></div><div class="panels"><article id="stage-0" class="panel" data-first=""><h3>把问题写成一个能验收的工况</h3><p>确定是反算阻力、正向跟速，还是由 CarSim 提供车辆状态。</p><ul><li>写出初态、速度单位、正方向、求解步长和评价量。</li><li>保留完整工况，给关心的区间标上原始时间。</li></ul><p class="evidence"><b>验收依据</b> 一份接口表和带单位的验收工况。</p></article><article id="stage-1" class="panel"><h3>沿轮端力走到实际车速</h3><p>把驾驶员、动力系统、车身和反馈放在清楚的信号链上。</p><ul><li>双击关键元件能找到公式、参数、单位和来源。</li><li>改布线后，用同工况逐点比较时间与信号。</li></ul><p class="evidence"><b>验收依据</b> 可以单独运行的 SLX 和同工况前后对照。</p></article><article id="stage-2" class="panel"><h3>用一段开环激励认清原生接口</h3><p>对照当前数据集的实际端口、单位和车辆参考点。</p><ul><li>分别施加短时驱动、制动和转向输入，查看实际输出。</li><li>记录求解器、步长、实际停止时间和反馈来源。</li></ul><p class="evidence"><b>验收依据</b> 原生接口映射与开环响应，随后再跑小闭环。</p></article><article id="stage-3" class="panel"><h3>从用户实际按下的入口重放</h3><p>复现点击 Run 后秒停、车辆不动或读取旧日志等现象。</p><ul><li>沿请求、控制命令、模型状态、车辆反馈查首次异常。</li><li>区分回放、重算与重新优化，保留失败工况和原始错误。</li></ul><p class="evidence"><b>验收依据</b> 可重放的最小失败案例与同入口复测结果。</p></article><article id="stage-4" class="panel"><h3>用物理关系和同版本回归复核</h3><p>既检查需求，也检查受力、能量、方向和时序。</p><ul><li>纯布线比较同一网格。修公式时写清哪些工况应改变。</li><li>将历史失败加入固定集合，记录实际执行的用例及结果。</li></ul><p class="evidence"><b>验收依据</b> 冻结版本、时间轴、逐项误差与仍待验证的工况。</p></article><article id="stage-5" class="panel"><h3>让下一位从解压目录独立运行</h3><p>从 SLX、重算入口和交付图反查所需脚本与数据。</p><ul><li>在新目录解压，核对依赖、相对路径和必要授权。</li><li>从公开入口改一个参数、运行一次，再从日志复画一张图。</li></ul><p class="evidence"><b>验收依据</b> 最小运行包、版本信息与迁移复测记录。</p></article></div></div></section>
-<section id="usage" class="use"><div class="wrap use-grid"><div><h2>在项目里使用 skill</h2><p>将完整的 <code>skills/simulink-carsim-cosim/</code> 复制到项目的 <code>.agents/skills/</code> 下，然后用这段话开始。</p></div><div><pre id="prompt" tabindex="0"><code>使用 $simulink-carsim-cosim，按我的工况搭建可编辑的车辆模型。先说明车辆状态从哪里来，再从保存的模型运行，给出实际车速和轮端力。需要接 CarSim 时，先验证原生接口。</code></pre><div class="under-code"><button class="copy" type="button" data-copy="prompt" hidden>复制调用示例</button><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/SKILL.md" data-local="../skills/simulink-carsim-cosim/SKILL.md">阅读 SKILL.md ↗</a></div></div></div></section>
-<p id="copy-status" role="status" aria-live="polite"></p></main>
-<footer class="wrap"><span>轴迹 AxleTrace · MATLAB 车辆建模</span><div><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/VERIFICATION.md" data-local="../VERIFICATION.md">验证记录</a> · <a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/sources.md" data-local="../skills/simulink-carsim-cosim/references/sources.md">资料来源</a> · <a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/LICENSE" data-local="../LICENSE">MIT 许可</a></div></footer></body></html>
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="hero-copy"><h1 id="hero-title"><span lang="en">Simulink <i>×</i> CarSim</span><br>车辆建模手册</h1>
+      <p class="lead">拿到一张参考图，先读清一条信号，再弄懂元件为什么这样选。把选块、接线和验收的方法带到下一辆车。</p>
+      <div class="hero-actions"><a class="primary" href="#workflow">查建模方法 <span aria-hidden="true">↘</span></a><a class="textlink" href="#read-model">看一条信号怎么读</a></div>
+    </div>
+    <figure class="drawing"><img src="assets/vehicle-profile.svg" width="620" height="332" alt="侧视图中，纵向正方向指向车头，L 表示前后轴距。"><figcaption><span>读图先确认参考方向</span><span lang="en">+x / wheelbase L</span></figcaption></figure>
+  </section>
+
+  <section id="read-model" class="reading"><div class="wrap reading-grid">
+    <div><h2>从一个挡位信号读起</h2>
+      <p>挡位在仪表上跳变，已经验证了显示。沿另一条支路往下追，才能知道换挡是否改变了车辆的动力传递。</p>
+      <a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/vehicle-model-framework.md#blocks" data-local="../skills/simulink-carsim-cosim/references/vehicle-model-framework.md#blocks">读完整的元件选择与检查方法 →</a>
+    </div>
+    <figure class="signal-trace">
+      <figcaption>同一个输出的两条去向</figcaption>
+      <dl><dt>观察支路</dt><dd>挡位 <span>→</span> 仪表显示</dd>
+      <dt>计算支路</dt><dd>挡位 <span>→</span> 传动比选择 <span>→</span> 轮端转矩与电机转速</dd></dl>
+      <p>核对换挡前后的转矩和转速，再用同轴的 <code>T × ω</code> 检查功率。</p>
+    </figure>
+  </div></section>
+
+  <section id="workflow" class="wrap handbook" aria-labelledby="workflow-title">
+    <div class="section-heading"><h2 id="workflow-title">六个建模判断</h2><p>按手上的问题查看做法和核对依据。</p></div>
+    <div class="stages"><div class="stage-nav" aria-label="建模方法章节">
+      <a id="tab-0" href="#stage-0" data-tab="0">读参考模型<span aria-hidden="true">→</span></a>
+      <a id="tab-1" href="#stage-1" data-tab="1">选原生元件<span aria-hidden="true">→</span></a>
+      <a id="tab-2" href="#stage-2" data-tab="2">接物理信号<span aria-hidden="true">→</span></a>
+      <a id="tab-3" href="#stage-3" data-tab="3">核查表与状态<span aria-hidden="true">→</span></a>
+      <a id="tab-4" href="#stage-4" data-tab="4">化简布局<span aria-hidden="true">→</span></a>
+      <a id="tab-5" href="#stage-5" data-tab="5">验收改动<span aria-hidden="true">→</span></a>
+    </div><div class="panels">
+      <article id="stage-0" class="panel"><h3>从一个输出反查真实来源</h3><p>选一个要解释的量，从 Scope、Outport 或日志往回读，再沿主链顺着走一遍。</p><ul><li>遇到 Goto/From，跨过标签查作用域、源端口和全部接收端。</li><li>遇到 Switch、限幅或换算，明确记录的信号位于哪一侧。</li></ul><p class="evidence"><b>怎样核对</b> 能指出一个量从哪里算出、谁使用它，以及截图中还有什么看不出来。</p></article>
+      <article id="stage-1" class="panel"><h3>把关系翻译成能读懂的块</h3><p>先判断关系属于代数、状态积累、标定，还是带历史的切换。</p><ul><li>系数和代数式用可读算子，累积量注明初值与采样。</li><li>标定用可编辑查表，需要保持和回差的行为用显式状态。</li></ul><p class="evidence"><b>怎样核对</b> 接手人能在图上找到一项要改的关系，并解释这次选型。</p></article>
+      <article id="stage-2" class="panel"><h3>把命令、反馈和显示分开</h3><p>同一条线上标签相似的量，可能来自不同边界，也可能只供观察。</p><ul><li>核对正方向和单位，把驱动指令追到限制后实际送入车辆的输入。</li><li>对传动件，在同一时刻比较两侧转速、转矩和功率。</li></ul><p class="evidence"><b>怎样核对</b> 能指出动力学计算的实际消费端，并说清量纲和方向。</p></article>
+      <article id="stage-3" class="panel"><h3>查表测边界，状态看切换</h3><p>拿一条标定曲线或一个状态，找到最容易暴露错误的输入。</p><ul><li>查表分别试断点、中点和表外点，辨认零填充与真实的零。</li><li>状态切换同时观察阈值、前一状态、保持条件和执行器响应。</li></ul><p class="evidence"><b>怎样核对</b> 每项检查能对应到一项具体选择，如轴顺序、插值或回差。</p></article>
+      <article id="stage-4" class="panel"><h3>保留熟悉的图，只整理影响阅读的线</h3><p>先确认需要减少的是跨区长线、文件数量，还是找到公式所需的层级。</p><ul><li>沿原分区对齐元件，保留颜色、测点、Scope 和 Display。</li><li>相邻块直接连线。跨区分支采用局部标签时，记清源端和所有目的端。</li></ul><p class="evidence"><b>怎样核对</b> 整理后仍能追回原来的输入端口，关键公式仍可双击查看。</p></article>
+      <article id="stage-5" class="panel"><h3>给改布线和改公式不同的判据</h3><p>保存等价整理后的基线，再单独处理物理修正。</p><ul><li>改线用同工况、同初态、同时间网格逐点比较，状态另核对切换时刻。</li><li>修正局部公式时给两版相同输入，分别说明应变化与应保持的工况。</li></ul><p class="evidence"><b>怎样核对</b> 能用独立物理关系解释差异，并区分当次求解、回放与未验证项。</p></article>
+    </div></div>
+  </section>
+
+  <section id="routes" class="wrap rule route-section" aria-labelledby="route-title">
+    <h2 id="route-title">把方法用到手上的任务</h2>
+    <div class="routes"><article><h3>学习与讲解</h3><p>提供模型、截图或建模记录，选一个量，从参考中提炼做法、适用条件和核对办法。</p><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/vehicle-model-framework.md" data-local="../skills/simulink-carsim-cosim/references/vehicle-model-framework.md">读建模方法正文 →</a></article>
+    <article><h3>搭建与联仿</h3><p>指定目标模型后，再把方法用到它的物理链和反馈上。工程采用 CarSim 时，按实际配置核对接口。</p><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/modeling-and-interface.md" data-local="../skills/simulink-carsim-cosim/references/modeling-and-interface.md">读模型与联仿接口 →</a></article></div>
+  </section>
+
+  <section id="usage" class="use"><div class="wrap use-grid">
+    <div><h2>让 skill 帮你读一份模型</h2><p>将 <code>skills/simulink-carsim-cosim/</code> 整个文件夹复制到项目的 <code>.agents/skills/</code> 下，随参考材料给出你想弄懂的信号或元件。</p></div>
+    <div><pre id="prompt" tabindex="0"><code>使用 $simulink-carsim-cosim，读这份参考模型。选一个实际输出，沿线讲清元件为什么这样选、上下游怎么接。换到另一辆车时，哪些条件要重新确定？怎样验证这项做法？</code></pre>
+    <div class="under-code"><button class="copy" type="button" data-copy="prompt" hidden>复制提问</button><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/SKILL.md" data-local="../skills/simulink-carsim-cosim/SKILL.md">阅读 SKILL.md ↗</a></div></div>
+  </div></section>
+  <p id="copy-status" role="status" aria-live="polite"></p>
+</main>
+<footer class="wrap"><span>轴迹 AxleTrace · MATLAB 车辆建模</span><div><a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/VERIFICATION.md" data-local="../VERIFICATION.md">验证记录</a> · <a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/skills/simulink-carsim-cosim/references/sources.md" data-local="../skills/simulink-carsim-cosim/references/sources.md">资料来源</a> · <a href="https://github.com/PengyuLaider/simulink-carsim-cosim-skill/blob/main/LICENSE" data-local="../LICENSE">MIT 许可</a></div></footer>
+</body>
+</html>

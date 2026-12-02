@@ -1,13 +1,9 @@
 """Ensure installed references and offline showcase resources stay portable."""
 from html.parser import HTMLParser
 from pathlib import Path
-import csv
 import re
 import unittest
 from urllib.parse import unquote, urlsplit
-from xml.etree import ElementTree
-
-from tools.render_response import render
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,19 +63,15 @@ class PackageTests(unittest.TestCase):
         self.assertTrue(page.offline_links)
         for live, local in page.offline_links:
             self.assert_local_link(source, local)
-            file = (source.parent / unquote(urlsplit(local).path)).resolve()
-            self.assertEqual(live, root_url + file.relative_to(ROOT).as_posix())
-
-    def test_public_plot_is_generated_from_the_published_run(self):
-        data = ROOT / 'docs/assets/longitudinal-run.csv'
-        figure = ROOT / 'docs/assets/longitudinal-response.svg'
-        self.assertEqual(figure.read_text(encoding='utf-8'), render(data))
-        ElementTree.parse(figure)
-        with data.open(encoding='utf-8', newline='') as stream:
-            rows = list(csv.DictReader(stream))
-        for row in rows:
-            self.assertAlmostEqual(float(row['road_N']),
-                                   float(row['rolling_N']) + float(row['aero_N']), places=8)
+            parsed = urlsplit(local)
+            file = (source.parent / unquote(parsed.path)).resolve()
+            expected = root_url + file.relative_to(ROOT).as_posix()
+            if parsed.fragment:
+                anchors = Links()
+                anchors.feed(file.read_text(encoding='utf-8'))
+                self.assertIn(parsed.fragment, anchors.ids)
+                expected += '#' + parsed.fragment
+            self.assertEqual(live, expected)
 
     def test_skill_reference_links_survive_installing_only_skill_folder(self):
         skill = ROOT / 'skills/simulink-carsim-cosim'

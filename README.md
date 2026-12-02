@@ -1,50 +1,39 @@
 # ![轴迹 AxleTrace · Simulink × CarSim 车辆建模手册](docs/assets/overview.svg)
 
-用 MATLAB 和 Simulink 搭建可编辑的车辆模型，从一段纵向跟速工况检查轮端力、路阻与实际车速。需要更完整的车辆动力学时，通过原生接口将控制器接到 CarSim。
+从一张 Simulink 图、一组方程或一份已有模型里，读出可以带到下一次建模的做法。轴迹关注工程师怎样选元件、怎样连接反馈，以及怎样验证一次化简。车型、标定和工况取自手上的目标任务。
 
-**[在线技术手册 ↗](https://pengyulaider.github.io/simulink-carsim-cosim-skill/)**　·　[运行第一个模型](skills/simulink-carsim-cosim/references/longitudinal-demo.md)　·　[安装与调用](#安装与调用)　·　[验证记录](VERIFICATION.md)
+**[在线技术手册 ↗](https://pengyulaider.github.io/simulink-carsim-cosim-skill/)**　·　[建模方法正文](skills/simulink-carsim-cosim/references/vehicle-model-framework.md)　·　[Skill 入口](skills/simulink-carsim-cosim/SKILL.md)
 
-## 先选建模路线
+## 从一个信号开始学
 
-| 手里的问题 | 在模型里怎么做 | 从这里开始 |
+拿到参考模型，可以先追一个**挡位信号**。找到状态机的输出后，沿线看它去了仪表、传动比选择器，还是两者都去了。再从传动比追到电机转速和轮端转矩。顺着这两条支路走一遍，就能判断一次换挡有没有参与动力学计算。[信号追踪与传动复核](skills/simulink-carsim-cosim/references/vehicle-model-framework.md#blocks)
+
+| 想学的搭法 | 从哪里看 | 学完能做什么 |
 |---|---|---|
-| 已有速度工况，想算阻力、轮端需求或能耗 | 把车速作为输入，保留原始时间轴，沿车轮、电机、电池核对力、功率和能量 | [整车建模框架](skills/simulink-carsim-cosim/references/vehicle-model-framework.md) |
-| 想看车辆能否跟上驾驶员的指令 | 从实际轮端力积分得到车速，再反馈给驾驶员。自带示例可直接生成 SLX | [纵向跟速示例](skills/simulink-carsim-cosim/references/longitudinal-demo.md) |
-| 要验证 CarSim 中的制动、转向或轨迹控制 | 让原生车辆求解器提供状态，先用有界输入核对通道、单位、方向和时间戳，再闭环 | [原生接口手册](skills/simulink-carsim-cosim/references/modeling-and-interface.md) |
-| 模型已经能跑，想减少长线和交付文件 | 保留已有分区与配色，把等价改线、物理纠错分开验收，再从新目录复跑 | [化简与交接](skills/simulink-carsim-cosim/references/vehicle-model-framework.md#simplify) |
+| 从参考图认出物理链 | 选一个输出，往回找实际源端口、单位、开关和积分状态 | 说清车速由谁给出，区分目标值、实际反馈与显示值 |
+| 把方程放进原生块 | 区分代数运算、积分、标定和带历史的状态转换 | 说明为何选 Gain、Integrator、Lookup Table 或 Stateflow，并指出读者从哪里改参数 |
+| 保留布局、缩短长线 | 识别人工分区、配色与测点，核对 Goto/From 的作用域及接收端 | 整理后仍能从任一输入追到原来的源端口 |
+| 判断一次修改是否等价 | 固定工况、初态、时间轴，比较连续输出及离散切换时刻 | 分别验收纯改线与物理纠错，解释哪些条件下结果应该改变 |
 
-## 跑一次纵向跟速
+## 怎么使用这个 skill
 
-在仓库根目录执行这两行。这个例子只需 MATLAB 和 Simulink。
+将仓库中的整个 `skills/simulink-carsim-cosim/` 文件夹复制到目标项目的 `.agents/skills/` 下。[安装目录内容](skills/simulink-carsim-cosim/SKILL.md)
 
-```matlab
-addpath(fullfile(pwd,'skills','simulink-carsim-cosim','scripts'))
-r = vehicle_longitudinal_demo(tempname);
-```
-
-`r.ModelFile` 指向新生成的 **axletrace_longitudinal.slx**。打开模型、双击 **Road loads** 就能看到滚阻和气阻方程。**Vehicle body** 将净轮端力除以质量并积分得到车速。**Driver** 用实际车速闭合反馈。参数和工况保存在模型工作区，单独打开生成的 SLX 也能运行。
-
-![R2024b 原生 Simulink 仿真。虚线为目标速度，实线为实际速度，3 秒加速，18 秒起制动。](docs/assets/longitudinal-response.svg)
-
-本次 R2024b 仿真记录了 601 个采样点。目标在 3 s 升至 12 m/s，实际峰值为 11.739 m/s。比例驾驶员需要保留少量速度差来产生抵消路阻的驱动力。18 s 后开始制动，到 30 s 车速为 0.000268 m/s。[原始信号 CSV](docs/assets/longitudinal-run.csv) · [模型方程、单位与参数](skills/simulink-carsim-cosim/references/longitudinal-demo.md)
-
-## 安装与调用
-
-把 [simulink-carsim-cosim](skills/simulink-carsim-cosim/SKILL.md) 所在的**整个文件夹**复制到项目里的 `.agents/skills/`。安装后应能看到 `.agents/skills/simulink-carsim-cosim/SKILL.md` 及同级的 `references/`、`scripts/`、`assets/` 和 `agents/`。
+**学习一种搭法**时，可以这样提问。
 
 ```text
-使用 $simulink-carsim-cosim，帮我整理已有整车模型。保留配色和完整工况，
-用原生块展开关键方程。先比较改线前后的实际车速和轮端力，
-再单独修正停车滚阻，最后给我一个能从新目录启动的版本。
+使用 $simulink-carsim-cosim，读这份参考模型。请选一个实际输出，
+沿线讲清元件为什么这样选、上下游怎么接、换到另一辆车时要重新确定什么，
+最后给出能核对这项做法的办法。
 ```
 
-对接 CarSim 时，提供本机可运行的厂商示例或项目入口，以及采用的车型和导入导出配置。车辆数据和求解器由使用者的合法安装提供。此包的纵向示例使用 Simulink 原生车身模型。
+**应用到自己的模型**时，指出目标和改动范围。例如，请保留当前分区、颜色和测点，只整理跨区长线，并对齐同一工况的信号验收。[化简与验收](skills/simulink-carsim-cosim/references/vehicle-model-framework.md#simplify)
 
-## 调试与复核
+## 按任务深入
 
-- 遇到“点 Run 却只读了旧结果”，从原入口核对仿真停止时间、工况标识及车辆反馈。[故障复现与同版本回归](skills/simulink-carsim-cosim/references/debugging-and-validation.md)
-- 要盘点模型，`model_inventory.m` 可以读取已加载、已停止的模型及可解析的 S-Function 信息。[清点工具](skills/simulink-carsim-cosim/scripts/model_inventory.m)
-- 要换电脑运行，`fingerprint.py` 可以核对选定源码和数据是否发生增删改。[迁移与交付](skills/simulink-carsim-cosim/references/packaging.md)
-- 要复验这个仓库，运行 `python -m unittest discover -s tests -v`。在 MATLAB 中运行 `addpath('tests'); run_matlab_helper_test; run_vehicle_demo_test`。[验证记录与范围](VERIFICATION.md)
+- 看不清标定怎么进模型，先读原生查表、断点和数据有效域的选取方法。[元件与信号](skills/simulink-carsim-cosim/references/vehicle-model-framework.md#blocks)
+- 目标工程使用 CarSim 时，从该工程的原生接口查单位、坐标、采样与实际反馈。[建模与接口](skills/simulink-carsim-cosim/references/modeling-and-interface.md)
+- 用户点 Run 的结果与预期不符时，从同一个入口查命令、状态和日志。[调试与回归](skills/simulink-carsim-cosim/references/debugging-and-validation.md)
+- 需要移交实际模型时，核对依赖、入口和同版本复算。[交付方法](skills/simulink-carsim-cosim/references/packaging.md)
 
-轴迹 AxleTrace 是独立的开源工程手册。仓库原创代码与文档采用 [MIT 许可证](LICENSE)。MATLAB、Simulink、CarSim 及第三方车辆数据按各自许可使用。[一手资料](skills/simulink-carsim-cosim/references/sources.md)
+[验证记录](VERIFICATION.md) · [一手资料](skills/simulink-carsim-cosim/references/sources.md) · [MIT 许可证](LICENSE)

@@ -54,7 +54,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     const status = document.getElementById('copy-status');
     try {
       await navigator.clipboard.writeText(source.textContent);
-      status.textContent = '已复制，可以粘贴运行。';
+      status.textContent = '已复制，可以随参考材料一起提问。';
     } catch {
       source.focus();
       const selection = window.getSelection();
